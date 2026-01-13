@@ -1,0 +1,36 @@
+#include <ESP8266WiFi.h>
+#include <TM1637Display.h>
+
+#define CLK D2
+#define DIO D3
+
+TM1637Display display(CLK, DIO);
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("", "");  // your WiFi
+  display.setBrightness(7);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+
+  Serial.println("\nWiFi Connected");
+}
+
+void loop() {
+  int rssi = WiFi.RSSI();       // e.g., -57
+  Serial.print("RSSI: ");
+  Serial.println(rssi);
+
+  int absRSSI = abs(rssi);      // 57
+  if (absRSSI > 99) absRSSI = 99; // limit to 2 digits
+
+  // Manually draw minus sign on digit 0
+  display.setSegments((const uint8_t[]){ SEG_G, 0, 0, 0 });
+
+  // Show number (57) in digits 2 and 3
+  display.showNumberDec(absRSSI, false, 2, 2);
+
+  delay(3000);
+}
